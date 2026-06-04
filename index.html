@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS 焦虑自评量表</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --pri:#6BABB5;--pri-lt:#EBF5F7;--acc:#A594C8;--acc-lt:#F0ECF6;
+    --bg0:#F0F7FA;--bg1:#F3EEF8;--card:#fff;--txt:#3a3a4a;--txtL:#7a7a8a;
+    --grn:#4caf88;--ylw:#e8b830;--org:#e8863b;--red:#d94f5c;
+    --r:16px;--sh:0 4px 24px rgba(107,171,181,.10);
+    --grad:linear-gradient(135deg,#7BBCC5,#92B4D1,#A594C8);
+    --gradH:linear-gradient(90deg,#7BBCC5,#92B4D1,#A594C8);
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,var(--bg0),var(--bg1));color:var(--txt);min-height:100vh;line-height:1.7;-webkit-font-smoothing:antialiased}
+  .container{max-width:700px;margin:0 auto;padding:24px 16px 100px}
+  .pbar-wrap{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);padding:10px 20px 8px;display:none;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .pbar-wrap .pinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--txtL);margin-bottom:4px}
+  .ptrack{height:6px;background:#e0e8ec;border-radius:3px;overflow:hidden}
+  .pfill{height:100%;width:0%;border-radius:3px;background:var(--gradH);transition:width .4s ease}
+  .page{display:none;animation:fadeUp .5s ease}.page.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .wcard{background:var(--card);border-radius:var(--r);padding:48px 36px;text-align:center;box-shadow:var(--sh);margin-top:50px}
+  .wcard .icon{font-size:56px;margin-bottom:16px}
+  .wcard h1{font-size:28px;font-weight:700;margin-bottom:6px;color:var(--pri)}
+  .wcard .sub{font-size:15px;color:var(--txtL);margin-bottom:28px}
+  .wcard .desc{text-align:left;font-size:14.5px;background:var(--pri-lt);border-radius:12px;padding:20px 24px;margin-bottom:20px;line-height:1.9}
+  .wcard .desc b{color:var(--pri)}
+  .wcard .note{text-align:left;font-size:13.5px;background:#fdf8ee;border:1px solid #f0e6cc;border-radius:12px;padding:18px 22px;margin-bottom:28px;line-height:1.9;color:#8a7340}
+  .wcard .note b{color:#7a6330}
+  .btn{display:inline-block;padding:14px 48px;border:none;border-radius:50px;font-size:16px;font-weight:600;cursor:pointer;color:#fff;background:var(--grad);box-shadow:0 4px 16px rgba(107,171,181,.25);transition:transform .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(107,171,181,.35)}
+  .btn:active{transform:translateY(0)}
+  .qcard{background:var(--card);border-radius:var(--r);padding:28px 28px 24px;box-shadow:var(--sh);margin-bottom:20px;border-left:4px solid transparent;transition:border-color .3s}
+  .qcard.done{border-left-color:var(--pri)}
+  .qcard .qh{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+  .qcard .qn{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .qcard .qt{font-size:15.5px;font-weight:500;padding-top:4px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:480px){.opts{grid-template-columns:1fr}}
+  .olbl{position:relative;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;cursor:pointer;border:2px solid #e8edf0;transition:all .25s;font-size:14px}
+  .olbl:hover{border-color:var(--pri);background:var(--pri-lt)}
+  .olbl input{display:none}
+  .olbl .rdot{flex-shrink:0;width:20px;height:20px;border-radius:50%;border:2px solid #c8d0d4;transition:all .25s;display:flex;align-items:center;justify-content:center}
+  .olbl .rdot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pri);transform:scale(0);transition:transform .25s}
+  .olbl input:checked~.rdot{border-color:var(--pri)}
+  .olbl input:checked~.rdot::after{transform:scale(1)}
+  .olbl input:checked~.otxt{color:var(--pri);font-weight:600}
+  .submit-area{text-align:center;margin-top:36px;display:none}
+  .submit-area .hint{font-size:13px;color:var(--txtL);margin-bottom:16px}
+  .submit-area .hint.warn{color:var(--org)}
+  .rcard{background:var(--card);border-radius:var(--r);padding:40px 32px;box-shadow:var(--sh);text-align:center;margin-top:40px}
+  .rcard h2{font-size:22px;margin-bottom:6px}
+  .rcard .rsub{font-size:14px;color:var(--txtL);margin-bottom:28px}
+  .gauge-w{position:relative;width:220px;height:130px;margin:0 auto 20px}
+  .gauge-w svg{width:100%;height:100%}
+  .gauge-lbl{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);text-align:center}
+  .gauge-lbl .sc{font-size:42px;font-weight:800;line-height:1}
+  .gauge-lbl .un{font-size:13px;color:var(--txtL)}
+  .lv-badge{display:inline-block;padding:8px 28px;border-radius:50px;font-size:18px;font-weight:700;color:#fff;margin:8px 0 24px}
+  .score-single{text-align:center;margin-bottom:28px}
+  .score-single .sv{font-size:36px;font-weight:800;color:var(--txt)}
+  .score-single .sl{font-size:13px;color:var(--txtL);margin-top:2px}
+  .lv-desc{text-align:left;font-size:14.5px;background:#f7f8fa;border-radius:12px;padding:20px 24px;margin-bottom:24px;line-height:1.9}
+  .lv-desc ul{padding-left:20px}.lv-desc li{margin-bottom:4px}
+  .info-box{text-align:left;font-size:13.5px;background:#f0f7fa;border:1px solid #d4e6ee;border-radius:12px;padding:20px 24px;margin-bottom:20px;line-height:2;color:#4a6a7a}
+  .info-box b{color:var(--pri)}
+  .info-box .info-title{font-size:15px;font-weight:700;color:var(--pri);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .info-box ul{padding-left:18px;margin-top:6px}
+  .info-box li{margin-bottom:6px}
+  .disc{font-size:12.5px;color:#999;background:#fafafa;border-radius:10px;padding:16px 20px;margin-bottom:20px;line-height:1.8;text-align:left}
+  .btn-ol{display:inline-block;padding:12px 36px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;color:var(--pri);background:#fff;border:2px solid var(--pri);transition:all .2s;margin:6px}
+  .btn-ol:hover{background:var(--pri);color:#fff}
+  .sec-tog{width:100%;text-align:left;background:var(--pri-lt);border:none;padding:16px 24px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--pri);margin-top:16px;transition:all .25s;display:flex;align-items:center;justify-content:space-between}
+  .sec-tog:hover{background:#D8EDF0}
+  .sec-tog .arr{transition:transform .3s;font-size:12px}
+  .sec-tog.open .arr{transform:rotate(180deg)}
+  .sec-bd{max-height:0;overflow:hidden;transition:max-height .5s ease}
+  .sec-bd.open{max-height:9000px}
+  .rv-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f0f0f0;text-align:left;font-size:14px}
+  .rv-item:last-child{border-bottom:none}
+  .rv-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--acc-lt);color:var(--acc);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .rv-q{color:var(--txtL);margin-bottom:4px}
+  .rv-a{font-weight:600;color:var(--pri)}
+  .bk-sec{margin-top:20px;text-align:left}
+  .bk-title{font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .bk-intro{font-size:14.5px;color:var(--txt);line-height:1.9;margin-bottom:20px;background:linear-gradient(135deg,#EBF5F7,#EDF0F8,#F0ECF6);border-radius:12px;padding:20px 24px}
+  .tip-card{background:var(--card);border:1px solid #e8edf0;border-radius:12px;margin-bottom:12px;overflow:hidden;transition:box-shadow .3s}
+  .tip-card:hover{box-shadow:0 2px 12px rgba(107,171,181,.1)}
+  .tip-hd{padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--txt)}
+  .tip-hd .ti{margin-right:10px}
+  .tip-hd .ta{font-size:11px;color:var(--txtL);transition:transform .3s}
+  .tip-card.open .ta{transform:rotate(180deg)}
+  .tip-bd{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .tip-card.open .tip-bd{max-height:800px}
+  .tip-inner{padding:0 20px 18px;font-size:14px;line-height:1.9;color:#555}
+  .bk-closing{font-size:15px;font-style:italic;color:var(--acc);text-align:center;padding:20px;margin-top:8px;line-height:1.8}
+  .actions{margin-top:28px;text-align:center}
+  @media(max-width:520px){.wcard{padding:32px 20px;margin-top:28px}.qcard{padding:22px 18px 20px}.rcard{padding:28px 16px}}
+</style>
+</head>
+<body>
+
+<div class="pbar-wrap" id="pbarWrap">
+  <div class="pinfo"><span id="pTxt">已完成 0 / 20 题</span><span id="pPct">0%</span></div>
+  <div class="ptrack"><div class="pfill" id="pFill"></div></div>
+</div>
+
+<div class="container">
+
+  <!-- WELCOME -->
+  <div class="page active" id="pgWelcome">
+    <div class="wcard">
+      <div class="icon">🌿</div>
+      <h1>SAS 焦虑自评量表</h1>
+      <div class="sub">Zung Self-Rating Anxiety Scale</div>
+      <div class="desc">
+        SAS 由 William W.K. Zung 于 1971 年编制，是国际通用的焦虑状态评估工具。<br><br>
+        📋 共 <b>20 道题目</b>，涵盖躯体症状与心理感受<br>
+        ⏱️ 大约需要 <b>3—5 分钟</b> 完成<br>
+        📏 请根据您 <b>最近一周</b> 的实际感受作答<br>
+        🔒 所有数据仅在本地计算，<b>不会上传任何服务器</b>
+      </div>
+      <div class="note">
+        <b>📌 在开始之前，请了解：</b><br>
+        SAS 是一份<b>自评筛查量表</b>，它能帮助你了解近一周的焦虑状态，但<b>不等同于临床诊断</b>。你的得分反映的是一段时间内的情绪状态，而非固定不变的标签。请以轻松的心态作答，诚实面对当下的感受就好。
+      </div>
+      <button class="btn" onclick="startTest()">开始测评 →</button>
+    </div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div class="page" id="pgQ" style="padding-top:56px">
+    <div id="qContainer"></div>
+    <div class="submit-area" id="subArea">
+      <div class="hint" id="subHint">请完成所有题目后提交</div>
+      <button class="btn" id="subBtn" onclick="doSubmit()">查看结果 →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="page" id="pgResult">
+    <div class="rcard">
+      <h2>📊 测评结果</h2>
+      <div class="rsub">以下为您的 SAS 焦虑自评量表结果</div>
+      <div class="gauge-w"><svg viewBox="0 0 220 130">
+        <path d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="#e8edf0" stroke-width="14" stroke-linecap="round"/>
+        <path id="gArc" d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="var(--grn)" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+      </svg>
+      <div class="gauge-lbl"><div class="sc" id="gScore">0</div><div class="un">标准分</div></div></div>
+
+      <div id="lvBadge" class="lv-badge">正常</div>
+
+      <div class="score-single">
+        <div class="sv" id="stdSc">0</div>
+        <div class="sl">综合评分 · 标准分 Standard Score</div>
+      </div>
+
+      <div class="lv-desc" id="lvDesc"></div>
+
+      <div class="info-box">
+        <div class="info-title">ℹ️ 如何正确理解你的结果</div>
+        <p>SAS 是一份<b>自评筛查量表</b>，帮助你初步了解自己近期的焦虑状态。但它<b>不等于临床诊断</b>——就像体温计能告诉你可能在发烧，但不能告诉你具体得了什么病。</p>
+        <p style="margin-top:10px"><b>临床诊断焦虑障碍</b>依据国际标准（如 <b>ICD-10</b> 国际疾病分类、<b>DSM-5</b> 精神疾病诊断与统计手册），通常需要满足以下条件：</p>
+        <ul>
+          <li>由专业精神科或心理科医生进行<b>全面的临床访谈和评估</b></li>
+          <li>症状持续一定的<b>时间周期</b>（病程），而非仅凭一次自评的快照</li>
+          <li>评估焦虑是否已经导致<b>社会功能受损</b>（如影响工作、学习、人际关系）</li>
+          <li><b>排除</b>其他可能引起类似症状的生理或心理疾病</li>
+        </ul>
+        <p style="margin-top:10px">因此，<b>即使你的分数偏高，也不意味着你立刻需要治疗。</b>许多人会因为近期的生活压力、工作变动、人际关系等事件而出现暂时性的焦虑升高——这是正常的应激反应，而非疾病。</p>
+        <p style="margin-top:10px">如果你在<b>多次自评中分数持续偏高</b>，或者焦虑已经<b>明显影响到你的日常生活</b>，那么寻求专业人士的帮助会是一个值得考虑的选择——这不是软弱，而是对自己负责。</p>
+      </div>
+
+      <div class="disc">
+        ⚠️ <b>声明：</b>本量表为自评筛查工具，结果仅供自我参考，不构成任何形式的临床诊断。焦虑障碍的确诊需由具备资质的精神科或心理科专业人员依据 ICD-10 / DSM-5 等国际诊断标准，结合全面评估后作出。如感到持续的焦虑困扰，建议前往正规医疗机构咨询。
+      </div>
+
+      <button class="sec-tog" id="rvTog" onclick="togSec('rv')">
+        <span>📋 回看我的作答</span><span class="arr">▼</span>
+      </button>
+      <div class="sec-bd" id="rvBd"><div id="rvList" style="padding:8px 4px"></div></div>
+
+      <div class="bk-sec" id="bkSec"></div>
+
+      <div class="actions">
+        <button class="btn-ol" onclick="resetTest()">🔄 重新测试</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QS=[
+  {id:1,t:"我觉得比平常容易紧张和着急",r:false},
+  {id:2,t:"我无缘无故地感到害怕",r:false},
+  {id:3,t:"我容易心里烦乱或觉得惊恐",r:false},
+  {id:4,t:"我觉得我可能将要发疯",r:false},
+  {id:5,t:"我觉得一切都很好，也不会发生什么不幸",r:true},
+  {id:6,t:"我手脚发抖打颤",r:false},
+  {id:7,t:"我因为头痛、颈痛和背痛而苦恼",r:false},
+  {id:8,t:"我感觉容易衰弱和疲乏",r:false},
+  {id:9,t:"我觉得心平气和，并且容易安静坐着",r:true},
+  {id:10,t:"我觉得心跳得很快",r:false},
+  {id:11,t:"我因为一阵阵头晕而苦恼",r:false},
+  {id:12,t:"我有晕倒发作，或觉得要晕倒似的",r:false},
+  {id:13,t:"我呼吸呼气都感到很容易",r:true},
+  {id:14,t:"我手脚麻木和刺痛",r:false},
+  {id:15,t:"我因为胃痛和消化不良而苦恼",r:false},
+  {id:16,t:"我常常要小便",r:false},
+  {id:17,t:"我的手常常是干燥温暖的",r:true},
+  {id:18,t:"我脸红发热",r:false},
+  {id:19,t:"我容易入睡并且一夜睡得很好",r:true},
+  {id:20,t:"我做噩梦",r:false}
+];
+const OPT=["没有或很少时间","小部分时间","相当多时间","绝大部分或全部时间"];
+
+const TIPS={
+normal:{
+  title:"🌱 保持你的好状态",
+  intro:"你当前的心理状态非常健康。事实上，适度的焦虑是完全正常的——它源自人类远古的「战逃反应」，帮助我们觉察危险、做出安全的决定。以下几条建议，可以帮助你持续保持当前的良好状态。",
+  tips:[
+    {icon:"⚖️",title:"找到生活的平衡",body:"心理学中有一个经典的「玻璃罐」比喻：先往罐子里放大石头（你的热爱和梦想），再放鹅卵石（工作与家庭），最后撒沙子（日常琐事）。如果先倒满了沙子，那大石头就再也放不进去了。想想此刻你的「罐子」里，大石头还在吗？"},
+    {icon:"🎯",title:"追求良好胜过苛求完美",body:"许多焦虑源于对自己过高的期待。研究表明，「完美主义」不仅无法让人更优秀，反而会带来更多的压力和自我批评。试着用「良好」替代「完美」作为你的标准——因为「良好」是真实可持续的，而「完美」往往是一种幻觉。"},
+    {icon:"👀",title:"培养发现机遇的眼睛",body:"心理学家发现，那些经常感到幸福的人并不是运气更好，而是更善于发现身边的机遇。过去的不幸无法预测未来——生活不是一条直线，而是一个充满可能性的网络。保持好奇和开放，你会发现生活远比你想象的丰富。"},
+    {icon:"💛",title:"关心，却不过分在意",body:"在乎身边的人和事是美德，但过度在意他人的评价却会消耗你的能量。试着把注意力放在「我能做什么」而非「结果会怎样」上。你能控制的是自己的行动和态度，至于结果——顺其自然就好。"}
+  ],
+  closing:"焦虑是人类正常的情绪，它帮助我们做出安全的决定。继续保持你的好状态吧！🌿"
+},
+mild:{
+  title:"🤗 一些小改变，带来大不同",
+  intro:"请不要担心——轻度焦虑是非常普遍的现象，许多人都曾经历过。好消息是，有很多你现在就能做的「小事」，它们虽然看起来微不足道，却能带来让人惊喜的改变。",
+  tips:[
+    {icon:"🏃",title:"一日一锻炼，焦虑远离你",body:"有氧运动（快走、跑步、游泳、骑车等）能消耗导致焦虑的肾上腺素，同时促进内啡肽的分泌——这是我们身体天然的「镇静剂」。建议每周至少5次、每次30分钟的有氧运动。不需要等到有动力才去做——像刷牙一样，把它当成每日固定习惯。"},
+    {icon:"🧘",title:"放松真的需要练习",body:"放松训练有确切的疗效，但需要坚持练习。方法很简单：找一个安静的地方坐下，进行腹式深呼吸（4秒吸气—7秒屏气—8秒呼气），想象一个令你感到平和的场景——用所有感官去感受它的颜色、声音、气味、触感。然后逐一感受并放松全身的肌肉群。每天20-30分钟，坚持两周你就能感受到变化。"},
+    {icon:"🌙",title:"用好「三步法」改善睡眠",body:"①建立固定作息——每天同一时间起床和入睡；②营造黑暗的卧室环境——远离手机和平板的蓝光；③不把工作带上床——如果脑子里有放不下的事，就写在床头的本子上，把它们从大脑「转移」到纸上。记住，床是用来睡觉的，不是用来思考的。"},
+    {icon:"📖",title:"通过重讲故事获得平静",body:"当你对某件事感到恐惧时，试着想象三种情况：最坏的、最好的、最可能的。你会发现「最可能的」结果通常没那么糟。同样的方法也适用于回顾过去：你值得为自己的尝试而骄傲，而不是为不完美而自责。每个人都是自己故事的作者——你有权重写那些让你痛苦的篇章。"},
+    {icon:"🤍",title:"接纳自己最初的样子",body:"接纳自我是缓解焦虑最重要的一步。有焦虑倾向并不意味着你软弱——事实上，容易焦虑的人往往是最有责任心、最善良、最努力的人。世界上有许多本应为自己感到羞愧的人活得毫不在意，反而你这样认真生活的人却在自责。请对自己温柔一些。"}
+  ],
+  closing:"这些看似微不足道的小事，却能给你的生活带来实质性的变化。坚持下去，你会发现焦虑在不知不觉中消散了。💫"
+},
+moderate:{
+  title:"💪 你不是一个人在战斗",
+  intro:"你的感受是真实的，你经历的痛苦也是真实的。请记住：约1/3的女性和1/5的男性在人生的某个阶段都会出现焦虑症状，你并不孤单。更重要的是——焦虑是可以被有效缓解的。以下内容可以帮助你更好地理解焦虑、采取行动。",
+  tips:[
+    {icon:"🧠",title:"理解焦虑的本质",body:"焦虑本质上就是恐惧——一种源自远古「战逃反应」的正常情绪。你的大脑中有一个叫「杏仁核」的结构，它就像一个警报系统。由于早年生活经历的「编码」，有些人的警报系统会被调得特别敏感，导致在并不危险的情境中也会拉响警报。这不是你的性格缺陷，更不是你的错——这是大脑的「设定」问题，而它是可以被重新校准的。"},
+    {icon:"✅",title:"力所能及的改变",body:"在考虑寻求专业帮助的同时，你可以从这些日常改变开始：①每天进行有氧运动（快走30分钟即可）；②减少咖啡因摄入（包括咖啡、茶、碳酸饮料）；③控制酒精摄入（它短期缓解焦虑，但长期会加重）；④练习放松训练（深呼吸、渐进性肌肉放松）；⑤改善睡眠；⑥把大问题拆成小步骤逐一解决。"},
+    {icon:"💊",title:"认识专业心理疗法",body:"目前有三种经过大量研究验证的心理疗法：<br><br><b>认知行为疗法（CBT）</b>——帮助你识别并挑战那些「自动化」的消极想法，用更客观的角度看待事物，并通过行为实验来验证你的恐惧是否合理。<br><br><b>正念疗法</b>——教你活在当下，以不评判的态度观察自己的想法和感受，而不是与之对抗。<br><br><b>接纳承诺疗法（ACT）</b>——接受症状的存在，明确自己的价值观，然后带着焦虑去做对你来说重要的事。<br><br>这三种疗法都有强有力的循证支持。"},
+    {icon:"☕",title:"别上咖啡因和酒精的当",body:"咖啡因是兴奋剂，它会激活你本就敏感的警报系统，直接加重焦虑。而酒精更加隐蔽——喝酒时确实让人放松，但当酒精代谢后，你的焦虑水平会回升到比喝酒之前略高的位置。这种升高很微小、难以察觉，但如果每天都喝，焦虑水平就会像温水煮青蛙一样一点点攀升。如果你有长期饮酒习惯，戒酒1-2周后焦虑通常会明显下降。"},
+    {icon:"🌊",title:"不要与焦虑战斗，学会与它共处",body:"对抗焦虑就像在迷雾中挥拳——你打不到它，只会让自己精疲力竭。更有效的方式是：承认它的存在，理解它是大脑过度保护你的方式，然后不被它牵着走。你可以对自己说：「我知道这是焦虑，它让我不舒服，但它不会伤害我，它终将过去。」就像清晨的薄雾——你不需要驱散它，太阳升起后它自然会散去。"}
+  ],
+  closing:"焦虑是可以被有效缓解的。如果你觉得这些自助方法还不够，建议咨询专业的心理咨询师或精神科医生——你值得获得专业的帮助。🤝"
+},
+severe:{
+  title:"🌟 请相信，这一切会好起来的",
+  intro:"我理解你正在经历的痛苦——它是真实的，沉重的，也许让你觉得看不到尽头。但请你现在就记住一句话：<b>焦虑是可以被有效缓解的</b>。已经有无数人走过了这条路，从低谷中回到了平静的生活。现在最重要的事情，是关注自己的状态，必要时寻求专业帮助。在那之前，希望以下内容能给你一些力量。",
+  tips:[
+    {icon:"💗",title:"这不是你的错",body:"焦虑的成因是复杂的——基因遗传、童年经历、大脑化学物质的变化，这些都不是你能选择的。事实上，容易焦虑的人往往是最有责任感、最善良、最在意他人的人。你对自己感到羞愧吗？请不要。这个世界上有许多本该羞愧的人却寡廉鲜耻，而你这样认真对待生活的人却在自我折磨。请放下对自己的批评——你能走到今天，本身就值得被肯定。"},
+    {icon:"🏥",title:"专业帮助真的有效",body:"认知行为疗法（CBT）、正念疗法、接纳承诺疗法（ACT）都有大量研究支持其对焦虑的疗效。疗愈可能需要时间，可能会经历反复，但只要坚持，情况一定会有所改善。如果心理咨询的效果不够理想，药物（如SSRI类抗抑郁药）可以在医生指导下作为辅助。请务必在专业医生的指导下考虑用药方案。"},
+    {icon:"🛡️",title:"焦虑不会伤害你",body:"惊恐发作的感觉是可怕的——心跳加速、呼吸急促、头晕、手脚发麻、甚至觉得自己快要死了。但请记住：<b>这些都是「假警报」</b>。你的心跳加速不是心脏病发作，呼吸急促不会让你窒息，你不会晕倒，不会发疯，更不会死去。这是你身体过度敏感的警报系统在误报。它让你极度不适，但它不会真正伤害你。每一次惊恐发作都一定会结束——通常在10-20分钟内。"},
+    {icon:"✉️",title:"写给正在经历的你",body:"这不是你的错。如果你觉得自己需要帮助，去找一位专业的医生或咨询师，告诉他你的状况。在等待的过程中，开始那些力所能及的小改变。不要与焦虑战斗——接受它，与它共处。向你信任的人寻求支持。每一个小小的步骤都算数。疗愈是一个长期过程，会经历起伏和反复，但只要持之以恒，情况肯定会有所改善。终有一天，你会回望今天，为自己的勇气而骄傲。<br><br>你不用再与焦虑继续战斗了——没必要把它想得那么难。"}
+  ],
+  closing:"一切都将过去。不管是好是坏，没有什么能永远持续。只要有足够的耐心，事情就会迎来转机。请坚持下去，你终会到达彼岸。🕊️"
+}
+};
+
+function renderQ(){
+  const c=document.getElementById("qContainer");c.innerHTML="";
+  QS.forEach(q=>{
+    const d=document.createElement("div");d.className="qcard";d.id="qc-"+q.id;
+    let oh='<div class="opts">';
+    OPT.forEach((l,i)=>{oh+=`<label class="olbl"><input type="radio" name="q${q.id}" value="${i+1}" onchange="onAns(${q.id})"><span class="rdot"></span><span class="otxt">${l}</span></label>`;});
+    oh+='</div>';
+    d.innerHTML=`<div class="qh"><div class="qn">${q.id}</div><div class="qt">${q.t}</div></div>${oh}`;
+    c.appendChild(d);
+  });
+}
+
+function showPg(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
+function startTest(){renderQ();showPg("pgQ");document.getElementById("pbarWrap").style.display="block";document.getElementById("subArea").style.display="block";updProg();}
+
+let ans=new Set();
+function onAns(id){ans.add(id);document.getElementById("qc-"+id).classList.add("done");updProg();}
+function updProg(){
+  const p=Math.round(ans.size/20*100);
+  document.getElementById("pFill").style.width=p+"%";
+  document.getElementById("pTxt").textContent=`已完成 ${ans.size} / 20 题`;
+  document.getElementById("pPct").textContent=p+"%";
+  const h=document.getElementById("subHint"),b=document.getElementById("subBtn");
+  if(ans.size===20){h.textContent="✅ 全部完成，可以提交啦！";h.className="hint";b.style.opacity="1";b.style.pointerEvents="auto";}
+  else{h.textContent=`还有 ${20-ans.size} 道题未作答`;h.className="hint warn";b.style.opacity="0.5";b.style.pointerEvents="none";}
+}
+
+function doSubmit(){
+  if(ans.size<20)return;
+  let raw=0;const ua=[];
+  QS.forEach(q=>{
+    const sel=document.querySelector(`input[name="q${q.id}"]:checked`);
+    if(!sel)return;
+    let v=parseInt(sel.value);
+    ua.push({id:q.id,text:q.t,chosen:OPT[v-1],val:v});
+    if(q.r) v=5-v;
+    raw+=v;
+  });
+  const std=Math.round(raw*1.25);
+  showResult(std,ua);
+}
+
+function showResult(std,ua){
+  document.getElementById("pbarWrap").style.display="none";
+  document.getElementById("stdSc").textContent=std;
+
+  let lv,clr,desc,tk;
+  if(std<50){lv="😌 正常范围";clr="var(--grn)";tk="normal";desc=`<b>您的焦虑水平处于正常范围。</b><br><br><ul><li>您目前的情绪状态良好，没有明显的焦虑症状</li><li>建议继续保持健康的生活方式和良好的心态</li><li>适当运动、充足睡眠、合理饮食有助于维持心理健康</li></ul>`;}
+  else if(std<60){lv="😐 轻度焦虑";clr="var(--ylw)";tk="mild";desc=`<b>您可能存在轻度焦虑倾向。</b><br><br><ul><li>您可能在某些方面感受到了一定程度的紧张或担忧</li><li>这在生活压力较大时是很常见的反应</li><li>建议关注自己的情绪变化，尝试下方的调节方法</li><li>如果持续感到不适，可以考虑咨询专业心理咨询师</li></ul>`;}
+  else if(std<70){lv="😟 中度焦虑";clr="var(--org)";tk="moderate";desc=`<b>您可能处于中度焦虑状态，建议引起关注。</b><br><br><ul><li>焦虑可能已经对您的日常生活和工作产生了一定影响</li><li>建议阅读下方内容，了解焦虑的本质和应对方法</li><li>如果症状持续或加重，建议咨询专业心理咨询师或精神科医生</li><li>请记住：寻求帮助是对自己负责，不是软弱</li></ul>`;}
+  else{lv="😰 重度焦虑";clr="var(--red)";tk="severe";desc=`<b>您的评分提示焦虑水平较高，请关注自己的状态。</b><br><br><ul><li>建议认真阅读下方内容，并考虑寻求专业帮助</li><li>专业医生会根据您的具体情况进行全面评估</li><li>焦虑是可以被有效缓解的，许多人都曾成功走出困境</li><li>请确保身边有家人或朋友的支持和陪伴</li></ul>`;}
+
+  document.getElementById("lvBadge").textContent=lv;document.getElementById("lvBadge").style.background=clr;
+  document.getElementById("lvDesc").innerHTML=desc;
+
+  const arc=document.getElementById("gArc");arc.style.stroke=clr;
+  const ratio=Math.min(Math.max((std-25)/75,0),1);
+  const off=283-(ratio*283);
+  setTimeout(()=>{arc.style.transition="stroke-dashoffset 1.2s ease";arc.style.strokeDashoffset=off;},200);
+  animN(document.getElementById("gScore"),0,std,1000);
+
+  const rvL=document.getElementById("rvList");rvL.innerHTML="";
+  ua.forEach(a=>{rvL.innerHTML+=`<div class="rv-item"><div class="rv-num">${a.id}</div><div><div class="rv-q">${a.text}</div><div class="rv-a">✔ ${a.chosen}</div></div></div>`;});
+
+  const bd=TIPS[tk];
+  let bh=`
+    <button class="sec-tog" id="bkTog" onclick="togSec('bk')" style="background:${std<50?'var(--pri-lt)':std<60?'#fdf6e3':std<70?'#fef0e5':'#fde8ea'}">
+      <span>💡 心理学家的建议</span><span class="arr">▼</span>
+    </button>
+    <div class="sec-bd" id="bkBd">
+      <div style="padding:16px 4px">
+        <div class="bk-title" style="margin-top:8px">${bd.title}</div>
+        <div class="bk-intro">${bd.intro}</div>`;
+  bd.tips.forEach((tp,i)=>{
+    bh+=`<div class="tip-card" id="tip${i}"><div class="tip-hd" onclick="togTip(${i})"><span><span class="ti">${tp.icon}</span>${tp.title}</span><span class="ta">▼</span></div><div class="tip-bd"><div class="tip-inner">${tp.body}</div></div></div>`;
+  });
+  bh+=`<div class="bk-closing">${bd.closing}</div></div></div>`;
+  document.getElementById("bkSec").innerHTML=bh;
+
+  showPg("pgResult");
+}
+
+function animN(el,f,t,d){const s=performance.now();function u(n){const e=n-s,p=Math.min(e/d,1),q=1-Math.pow(1-p,4);el.textContent=Math.round(f+(t-f)*q);if(p<1)requestAnimationFrame(u);}requestAnimationFrame(u);}
+
+function togSec(k){
+  const btn=document.getElementById(k==='rv'?'rvTog':'bkTog');
+  const bd=document.getElementById(k==='rv'?'rvBd':'bkBd');
+  btn.classList.toggle("open");bd.classList.toggle("open");
+}
+function togTip(i){document.getElementById("tip"+i).classList.toggle("open");}
+
+function resetTest(){
+  ans=new Set();
+  document.getElementById("gArc").style.transition="none";
+  document.getElementById("gArc").style.strokeDashoffset=283;
+  document.getElementById("bkSec").innerHTML="";
+  document.getElementById("rvList").innerHTML="";
+  document.querySelectorAll(".sec-tog").forEach(b=>b.classList.remove("open"));
+  document.querySelectorAll(".sec-bd").forEach(b=>b.classList.remove("open"));
+  showPg("pgWelcome");
+  document.getElementById("pbarWrap").style.display="none";
+}
+</script>
+</body>
+</html>
